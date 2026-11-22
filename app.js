@@ -1129,10 +1129,27 @@ let defaultCurrencies = [
             return (db.accounts || []).find(account => String(account.id) === String(accountId)) || null;
         }
 
-        function getActiveLedgerAccount() {
-            const account = getLedgerAccount(db.settings?.activeAccountId);
-            return account && account.status === 'open' ? account : null;
-        }
+        const LAST_ACTIVE_ACCOUNT_STORAGE_KEY = `${LOCAL_DB_KEY}:lastActiveAccountId`;
+
+function readSavedActiveAccountId() {
+    try { return String(localStorage.getItem(LAST_ACTIVE_ACCOUNT_STORAGE_KEY) || '').trim(); }
+    catch (e) { return ''; }
+}
+
+function writeSavedActiveAccountId(accountId) {
+    try {
+        const cleanId = String(accountId || '').trim();
+        if (cleanId) localStorage.setItem(LAST_ACTIVE_ACCOUNT_STORAGE_KEY, cleanId);
+        else localStorage.removeItem(LAST_ACTIVE_ACCOUNT_STORAGE_KEY);
+    } catch (e) {}
+}
+
+function getActiveLedgerAccount() {
+    const savedId = readSavedActiveAccountId();
+    const candidateId = savedId || db.settings?.activeAccountId;
+    const account = getLedgerAccount(candidateId);
+    return account && account.status === 'open' ? account : null;
+}
 
         function ensureLedgerAccountState() {
             let changed = false;
@@ -1159,6 +1176,7 @@ let defaultCurrencies = [
             }
 
             let active = getActiveLedgerAccount();
+             if (active) writeSavedActiveAccountId(active.id);   
             if(!active) {
                 active = db.accounts.find(account => account.status === 'open') || null;
                 const nextId = active ? String(active.id) : '';
@@ -1257,6 +1275,7 @@ let defaultCurrencies = [
                 return;
             }
             db.settings.activeAccountId = String(account.id);
+                writeSavedActiveAccountId(account.id);
             const synced = await saveDB({ silent: true, paths: ['settings'] });
             renderLedgerAccountControls();
             showToast(synced ? `تم اعتماد حساب ${account.name} للحركات الجديدة` : `تم اعتماد حساب ${account.name} محلياً`);
