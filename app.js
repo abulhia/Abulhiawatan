@@ -2675,7 +2675,23 @@ let defaultCurrencies = [
             badgeEl.className = entry.subType === 'in' ? 'receipt-title-bg receipt-title-in' : 'receipt-title-bg receipt-title-out';
             
             document.getElementById('pr-ref').innerText = entry.ref; 
-            document.getElementById('pr-date').innerText = new Date(entry.date).toLocaleString('ar-EG'); 
+            const prDateEl = document.getElementById('pr-date');
+prDateEl.innerText = new Date(entry.date).toLocaleString(
+  isEn ? 'en-US' : 'ar-EG',
+  isEn
+    ? {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        numberingSystem: 'latn'
+      }
+    : undefined
+);
+prDateEl.dir = isEn ? 'ltr' : 'rtl';
             document.getElementById('pr-client').innerText = entry.client; 
             document.getElementById('pr-amount').innerText = entry.amount; 
             document.getElementById('pr-cur').innerText = entry.currency; 
