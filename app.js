@@ -930,7 +930,7 @@ let defaultCurrencies = [
                 if(!window.firebase) throw new Error('Firebase SDK is not available');
                 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseRootRef = firebase.database().ref(FIREBASE_ROOT);
-                  try { if (window.firebase.auth && !window.firebase.auth().currentUser) await window.firebase.auth().signInWithEmailAndPassword(prompt('Email'),prompt('Password')); } catch (e) { console.warn('Anonymous sign-in failed', e); }  
+                  try { if (window.firebase.auth && !window.firebase.auth().currentUser) await window.firebase.auth().signInAnonymously(); } catch (e) { console.warn('Anonymous sign-in failed', e); }  
                 if(!firebaseReadyResolved) {
                     firebaseReadyResolved = true;
                     resolveFirebaseReady(true);
